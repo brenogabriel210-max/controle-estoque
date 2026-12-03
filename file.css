@@ -202,7 +202,6 @@ body {
     font-weight: 600;
     color: #cbd5e1;
 }
-
 .field input,
 .field select {
     background-color: var(--input-bg);
