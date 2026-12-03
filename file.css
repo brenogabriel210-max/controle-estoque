@@ -231,6 +231,33 @@ body {
     border-radius: 20px;
     padding: 28px;
 }
+
+.login-card {
+    max-width: 560px;
+    padding: 40px;
+}
+@media (min-width: 701px) {
+    .brand-center h1 {
+        font-size: 28px;
+    }
+
+    .perfil-btn {
+        padding: 14px;
+        font-size: 15px;
+    }
+
+    .perfil-box {
+        font-size: 14px;
+    }
+
+    .field label {
+        font-size: 14px;
+    }
+
+    .btn-block {
+        padding: 15px 16px;
+        font-size: 16px;
+    }
 }
 
 .field input,
