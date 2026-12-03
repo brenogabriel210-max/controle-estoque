@@ -128,7 +128,6 @@ body {
     color: #cbd5e1;
 }
 
-/* Botões e Campos */
 .btn {
     border: none;
     border-radius: 11px;
@@ -202,14 +201,78 @@ body {
     font-weight: 600;
     color: #cbd5e1;
 }
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+}
+.login-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+@media (max-width: 700px) {
+    .login-page {
+        padding: 0;
+    }
+
+    .login-card {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    }
+}
+
+.login-card {
+    max-width: 560px;
+    padding: 40px;
+}
+@media (min-width: 701px) {
+    .brand-center h1 {
+        font-size: 28px;
+    }
+
+    .perfil-btn {
+        padding: 14px;
+        font-size: 15px;
+    }
+
+    .perfil-box {
+        font-size: 14px;
+    }
+
+    .field label {
+        font-size: 14px;
+    }
+
+    .btn-block {
+        padding: 15px 16px;
+        font-size: 16px;
+    }
+}
+
+.field input,
+.field select {
+    padding: 14px 16px;
+    font-size: 16px;
+}
+
 .field input,
 .field select {
     background-color: var(--input-bg);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 10px 12px;
     color: var(--text);
-    font-size: 14px;
     width: 100%;
 }
 
@@ -218,7 +281,6 @@ body {
     border-color: var(--indigo);
 }
 
-/* Cards e Grids */
 .card {
     background-color: var(--surface);
     border: 1px solid var(--border);
@@ -283,7 +345,6 @@ body {
     height: 260px;
 }
 
-/* Fechamento, Previsão e Alertas */
 .inline-config {
     display: flex;
     gap: 10px;
@@ -346,7 +407,6 @@ body {
     margin-top: 4px;
 }
 
-/* Tabela Gestor */
 .table-scroll {
     overflow-x: auto;
 }
