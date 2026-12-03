@@ -210,6 +210,12 @@ body {
     border-radius: 20px;
     padding: 28px;
 }
+.login-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
 
 @media (max-width: 700px) {
     .login-page {
