@@ -23,6 +23,47 @@ function mostrarToast(msg) {
 function formatarMoeda(v) {
     return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
+function mostrarSecaoGestor(nome) {
+    document.querySelectorAll("#ambienteGestor [data-secao]").forEach(el => {
+        el.classList.toggle("hidden", el.dataset.secao !== nome);
+    });
+}
+
+const funcoesPorPerfil = {
+    gestor: [
+        { rotulo: "Indicadores e gráficos", icone: "fa-chart-line", abrir: () => mostrarSecaoGestor("indicadores") },
+        { rotulo: "Fechamento e previsão", icone: "fa-clock", abrir: () => mostrarSecaoGestor("fechamento") },
+        { rotulo: "Alertas", icone: "fa-triangle-exclamation", abrir: () => mostrarSecaoGestor("alertas") },
+        { rotulo: "Produtos e preços", icone: "fa-tags", abrir: () => mostrarSecaoGestor("produtos") }
+    ],
+    funcionario: [
+        { rotulo: "Espaços vazios", icone: "fa-box-open", abrir: () => document.querySelector('.modo-tab[data-modo="vazio"]').click() },
+        { rotulo: "Recebimento", icone: "fa-truck-ramp-box", abrir: () => document.querySelector('.modo-tab[data-modo="recebimento"]').click() },
+        { rotulo: "Área de venda", icone: "fa-barcode", abrir: () => document.querySelector('.modo-tab[data-modo="venda"]').click() }
+    ]
+};
+
+function montarMenu(perfil) {
+    const lista = document.getElementById("menuFuncoes");
+    lista.innerHTML = "";
+    funcoesPorPerfil[perfil].forEach(funcao => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "menu-item";
+        item.innerHTML = `<i class="fa-solid ${funcao.icone}"></i> ${funcao.rotulo}`;
+        item.addEventListener("click", funcao.abrir);
+        lista.appendChild(item);
+    });
+}
+
+document.getElementById("btnMenu").addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.getElementById("menuFuncoes").classList.toggle("hidden");
+});
+
+document.addEventListener("click", () => {
+    document.getElementById("menuFuncoes").classList.add("hidden");
+});
 
 async function iniciarApp() {
     try {
