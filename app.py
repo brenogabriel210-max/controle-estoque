@@ -1,7 +1,7 @@
 import os
 import uuid
 from datetime import datetime, date, timedelta
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory, abort
 from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
@@ -14,15 +14,8 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 PAGINAS_LIBERADAS = {"login.html", "index.html", "style.css", "scripts.js"}
 
-
-@app.route("/<path:filename>")
-def arquivos_estaticos(filename):
-    if filename not in PAGINAS_LIBERADAS:
-        abort(404)
-    return send_from_directory(BASE_DIR, filename)
-
-app = Flask(__name__, static_folder=None) static_url_path="")
-app.config["_KEY"] = "stockflow-pro"
+app = Flask(__name__, static_folder=None)
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "stockflow-pro-secret-2026")
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{os.path.join(BASE_DIR, 'estoque_fluxo.db')}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
