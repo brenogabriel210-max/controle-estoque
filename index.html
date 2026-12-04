@@ -188,3 +188,121 @@
                                 <span>Últ. conferência: <strong id="recUltimaConferencia"></strong></span>
                                 <span>Últ. conferente: <strong id="recUltimaConferente"></strong></span>
                             </div>
+<div class="field">
+                            <label for="recCodigo">Código de barras</label>
+                            <input type="text" id="recCodigo" inputmode="numeric" required>
+                        </div>
+                        <button type="button" id="btnCameraRecebimento" class="btn btn-secondary">
+                            <i class="fa-solid fa-camera"></i> Câmera
+                        </button>
+                    </div>
+
+                    <div id="painelEsperadoRecebimento" class="info-destaque hidden">
+                        <span><strong id="recNomeProduto"></strong></span>
+                        <span>Esperado: <strong id="recQtdEsperada"></strong></span>
+                        <span>Últ. conferente: <strong id="recUltimoConferente"></strong></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="recQuantidade">Quantidade recebida</label>
+                        <input type="number" id="recQuantidade" min="0" required>
+                    </div>
+
+                    <div class="field">
+                        <label>A quantidade confere?</label>
+                        <div class="choice-row">
+                            <button type="button" id="btnConfereSim" class="choice-btn">Sim</button>
+                            <button type="button" id="btnConfereNao" class="choice-btn danger-choice">Não</button>
+                        </div>
+                    </div>
+
+                    <div id="blocoNaoConfere" class="hidden stack-form">
+                        <div class="choice-row">
+                            <button type="button" id="btnDivFaltando" class="choice-btn danger-choice">Faltando</button>
+                            <button type="button" id="btnDivSobrando" class="choice-btn warn-choice">Sobrando</button>
+                        </div>
+
+                        <div id="blocoSobrando" class="arvore-box hidden">
+                            <div class="field">
+                                <label for="fotoSobra">Foto do que sobrou</label>
+                                <input type="file" id="fotoSobra" accept="image/*" capture="environment">
+                            </div>
+                            <div class="field">
+                                <label for="nomeManualSobra">Nome do produto</label>
+                                <input type="text" id="nomeManualSobra">
+                            </div>
+                            <div class="grid-2-sm">
+                                <div class="field">
+                                    <label for="categoriaManualSobra">Categoria</label>
+                                    <input type="text" id="categoriaManualSobra" placeholder="Geral">
+                                </div>
+                                <div class="field">
+                                    <label for="precoManualSobra">Preço</label>
+                                    <input type="number" id="precoManualSobra" step="0.01" min="0">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="posicaoManualSobra">Posição</label>
+                                <input type="text" id="posicaoManualSobra" placeholder="A-02">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Registrar recebimento</button>
+                </form>
+            </div>
+
+            <div id="modoVenda" class="card hidden">
+                <div class="card-head"><h2>Levar para a área de venda</h2></div>
+                <div id="scannerVendaArea" class="scanner-box hidden"></div>
+
+                <form id="formVenda" class="stack-form">
+                    <div class="inline-config" style="margin-bottom:0;">
+                        <div class="field">
+                            <label for="vendaCodigo">Código de barras</label>
+                            <input type="text" id="vendaCodigo" inputmode="numeric" required>
+                        </div>
+                        <button type="button" id="btnCameraVenda" class="btn btn-secondary">
+                            <i class="fa-solid fa-camera"></i> Câmera
+                        </button>
+                    </div>
+
+                    <div id="painelVendaProduto" class="info-destaque hidden">
+                        <span><strong id="vendaNomeProduto"></strong></span>
+                        <span>Preço no sistema: <strong id="vendaPrecoAtual"></strong></span>
+                        <span>Na área de venda: <strong id="vendaQtdEstoque"></strong></span>
+                    </div>
+
+                    <div class="field">
+                        <label>O preço na prateleira está certo?</label>
+                        <div class="choice-row">
+                            <button type="button" class="choice-btn venda-preco-status" data-venda-status="correto">Correto</button>
+                            <button type="button" class="choice-btn danger-choice venda-preco-status" data-venda-status="irregular">Irregular</button>
+                        </div>
+                    </div>
+
+                    <div id="blocoDirecaoPreco" class="field hidden">
+                        <label>Como está o preço?</label>
+                        <div class="choice-row">
+                            <button type="button" class="choice-btn warn-choice venda-preco-direcao" data-venda-direcao="mais_barato">Mais barato</button>
+                            <button type="button" class="choice-btn warn-choice venda-preco-direcao" data-venda-direcao="mais_caro">Mais caro</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Registrar na área de venda</button>
+                </form>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<div id="toastFeedback" class="toast hidden"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="scripts.js"></script>
+</body>
+</html>
+
