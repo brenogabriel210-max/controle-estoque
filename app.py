@@ -292,6 +292,8 @@ def raiz():
 
 @app.route("/<path:filename>")
 def arquivos_estaticos(filename):
+    if filename not in PAGINAS_LIBERADAS:
+        abort(404)
     return send_from_directory(BASE_DIR, filename)
 
 
