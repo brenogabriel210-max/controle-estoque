@@ -1,16 +1,14 @@
-const API_URL = "http://127.0.0.1:5000/api";
+const API_URL = "/api";
 
 let sessao = null;
 let produtosCache = [];
 let scannerAtivo = null;
 
-// Estados do fluxo do funcionário
-let recConfere = null;        // "sim" | "nao"
-let recDivergencia = null;    // "faltando" | "sobrando"
-let vendaStatusPreco = null;  // "correto" | "irregular"
-let vendaDirecaoPreco = null; // "mais_barato" | "mais_caro"
+let recConfere = null;
+let recDivergencia = null;
+let vendaStatusPreco = null;
+let vendaDirecaoPreco = null;
 
-// Instâncias dos gráficos do Gestor
 let graficoLinear = null;
 let graficoRosca = null;
 
@@ -28,7 +26,7 @@ function formatarMoeda(v) {
 
 async function iniciarApp() {
     try {
-        const res = await fetch('${API_URL}/check-auth', { credentials: "include" });
+        const res = await fetch(`${API_URL}/check-auth`, { credentials: "include" });
         if (!res.ok) {
             window.location.href = "login.html";
             return;
@@ -39,7 +37,7 @@ async function iniciarApp() {
             return;
         }
 
-        document.getElementById("badgeUsuario").textContent = '${sessao.username}' ('${sessao.role.toUpperCase()}');
+        document.getElementById("badgeUsuario").textContent = `${sessao.username} (${sessao.role.toUpperCase()})`;
 
         if (sessao.role === "gestor") {
             document.getElementById("subtituloPerfil").textContent = "Visão Gerencial e Previsão";
@@ -59,28 +57,27 @@ async function iniciarApp() {
 
 document.getElementById("btnLogout").addEventListener("click", async () => {
     await pararScanner();
-    await fetch('${API_URL}/logout', { method: "POST", credentials: "include" });
+    await fetch(`${API_URL}/logout`, { method: "POST", credentials: "include" });
     window.location.href = "login.html";
 });
 
-// =========================================================================
-// VISÃO DO GESTOR
-// =========================================================================
+// Gestor
+
 async function carregarPainelGestor() {
-    const res = await fetch('${API_URL}/gestor/dashboard', { credentials: "include" });
+    const res = await fetch(`${API_URL}/gestor/dashboard`, { credentials: "include" });
     if (!res.ok) return;
     const dados = await res.json();
 
     const { kpis, configuracao, comparativo, produtos, alertas, previsao_compra } = dados;
 
-    document.getElementById("gKpiEstoque").textContent = '${kpis.total_estoque} un';
-    document.getElementById("gPctEstoque").textContent =' ${kpis.pct_estoque}% do fluxo';
-    document.getElementById("gKpiVenda").textContent = '${kpis.total_venda} un';
-    document.getElementById("gPctVenda").textContent = '${kpis.pct_venda}% do fluxo';
+    document.getElementById("gKpiEstoque").textContent = `${kpis.total_estoque} un`;
+    document.getElementById("gPctEstoque").textContent = `${kpis.pct_estoque}% do fluxo`;
+    document.getElementById("gKpiVenda").textContent = `${kpis.total_venda} un`;
+    document.getElementById("gPctVenda").textContent = `${kpis.pct_venda}% do fluxo`;
     document.getElementById("gValorEstoque").textContent = formatarMoeda(kpis.valor_estoque);
     document.getElementById("gValorVenda").textContent = `Área de venda: ${formatarMoeda(kpis.valor_venda)}`;
-    document.getElementById("gEspacoLivre").textContent = '${kpis.espaco_livre} un.';
-    document.getElementById("gEspacoDetalhe").textContent = Ocupado; '${kpis.espaco_ocupado}' / 'Total: ${kpis.capacidade_total}';
+    document.getElementById("gEspacoLivre").textContent = `${kpis.espaco_livre} un.`;
+    document.getElementById("gEspacoDetalhe").textContent = `Ocupado: ${kpis.espaco_ocupado} / Total: ${kpis.capacidade_total}`;
 
     document.getElementById("inputHorarioFechamento").value = configuracao.horario_fechamento;
     document.getElementById("inputGestorPlantao").value = configuracao.gestor_plantao;
@@ -171,14 +168,14 @@ function renderizarAlertas(alertas) {
     document.getElementById("contadorAlertas").textContent = alertas.length;
     const lista = document.getElementById("listaAlertas");
     if (!alertas.length) {
-        lista.innerHTML = <p class="muted">Nenhuma ocorrência crítica no momento.</p>;
+        lista.innerHTML = `<p class="muted">Nenhuma ocorrência crítica no momento.</p>`;
         return;
     }
 
     lista.innerHTML = alertas.map(a => `
         <div class="alerta-item ${a.tipo === "sobra" ? "sobra" : ""}">
             <div><strong>${a.detalhe}</strong></div>
-            ${a.foto_url ? <div style="margin-top:6px;"><a href="${a.foto_url}" target="_blank" style="color:#818cf8;font-size:12px;">Ver foto anexada</a></div> : ""}
+            ${a.foto_url ? `<div style="margin-top:6px;"><a href="${a.foto_url}" target="_blank" style="color:#818cf8;font-size:12px;">Ver foto anexada</a></div>` : ""}
             <div class="alerta-meta">Por: ${a.responsavel} • Gestor: ${a.gestor_notificado || "gestor"} • ${a.criado_em}</div>
         </div>
     `).join("");
@@ -208,7 +205,7 @@ function renderizarTabelaGestor(produtos) {
 async function salvarNovoPreco(event, produtoId) {
     event.preventDefault();
     const novoPreco = event.target.querySelector("input").value;
-    const res = await fetch('${API_URL}/gestor/alterar-preco', {
+    const res = await fetch(`${API_URL}/gestor/alterar-preco`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -221,7 +218,7 @@ async function salvarNovoPreco(event, produtoId) {
 
 document.getElementById("formConfigExpediente").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const res = await fetch('${API_URL}/gestor/configuracao', {
+    const res = await fetch(`${API_URL}/gestor/configuracao`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -236,7 +233,7 @@ document.getElementById("formConfigExpediente").addEventListener("submit", async
 });
 
 document.getElementById("btnFecharDiaAgora").addEventListener("click", async () => {
-    const res = await fetch('${API_URL}/gestor/fechar-dia', {
+    const res = await fetch(`${API_URL}/gestor/fechar-dia`, {
         method: "POST",
         credentials: "include"
     });
@@ -245,19 +242,18 @@ document.getElementById("btnFecharDiaAgora").addEventListener("click", async () 
     carregarPainelGestor();
 });
 
-// =========================================================================
-// VISÃO DO FUNCIONÁRIO (MODOS GUIADOS + CÂMERA + ÁRVORE DE DECISÃO)
-// =========================================================================
+// Funcionário
+
 async function carregarAmbienteFuncionario() {
     const [resProd, resEsp] = await Promise.all([
-        fetch('${API_URL}/produtos,', { credentials: "include" }),
-        fetch('${API_URL}/espacos,', { credentials: "include" })
+        fetch(`${API_URL}/produtos`, { credentials: "include" }),
+        fetch(`${API_URL}/espacos`, { credentials: "include" })
     ]);
     produtosCache = await resProd.json();
     const espacos = await resEsp.json();
 
     const livreTotal = espacos.reduce((acc, e) => acc + e.espaco_livre, 0);
-    document.getElementById("fEspacoLivre").textContent = '${livreTotal} un.;'
+    document.getElementById("fEspacoLivre").textContent = `${livreTotal} un.`;
 
     const espacoComRef = espacos.find(e => e.recebimento_ref && e.recebimento_ref !== "N/A");
     document.getElementById("fUltimoRecebimento").textContent = espacoComRef ? espacoComRef.recebimento_ref : "Sem registro";
@@ -268,7 +264,6 @@ async function carregarAmbienteFuncionario() {
     renderizarEspacosVazios(espacos);
 }
 
-// Alternar modos do funcionário
 document.querySelectorAll(".modo-tab").forEach(tab => {
     tab.addEventListener("click", async () => {
         await pararScanner();
@@ -282,7 +277,6 @@ document.querySelectorAll(".modo-tab").forEach(tab => {
     });
 });
 
-// --- Modo 1: Espaços Vazios ---
 function renderizarEspacosVazios(espacos) {
     const container = document.getElementById("listaEspacosVazios");
     const livres = espacos.filter(e => e.espaco_livre > 0 || e.status_fisico !== "ocupado");
@@ -311,7 +305,7 @@ async function confirmarEspaco(espacoId, confirmacao) {
     if (confirmacao === "tem_item_nao_lancado") {
         observacao = prompt("Qual item ou quantidade você encontrou sem lançamento?") || "";
     }
-    const res = await fetch('${API_URL}/espacos/','${espacoId}/conferir', {
+    const res = await fetch(`${API_URL}/espacos/${espacoId}/conferir`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -322,7 +316,6 @@ async function confirmarEspaco(espacoId, confirmacao) {
     await carregarAmbienteFuncionario();
 }
 
-// --- Leitor de Câmera (Código de Barras / QR Code) ---
 async function pararScanner() {
     if (scannerAtivo) {
         try { await scannerAtivo.stop(); } catch (_) {}
@@ -373,7 +366,6 @@ document.getElementById("btnCameraVenda").addEventListener("click", () => {
     });
 });
 
-// --- Modo 2: Recebimento com Árvore de Decisão ---
 document.getElementById("recCodigo").addEventListener("input", (e) => {
     const cod = e.target.value.trim();
     const prod = produtosCache.find(p => p.codigo_barras === cod);
@@ -471,7 +463,6 @@ document.getElementById("formRecebimento").addEventListener("submit", async (e) 
     }
 });
 
-// --- Modo 3: Bipagem para Área de Venda com Checagem de Preço ---
 document.getElementById("vendaCodigo").addEventListener("input", (e) => {
     const cod = e.target.value.trim();
     const prod = produtosCache.find(p => p.codigo_barras === cod);
@@ -495,60 +486,4 @@ function selecionarStatusVenda(status) {
 
     document.querySelectorAll(".venda-preco-status").forEach(btn => btn.classList.remove("selected"));
     document.querySelector(`[data-venda-status="${status}"]`)?.classList.add("selected");
-
-    const blocoDirecao = document.getElementById("blocoDirecaoPreco");
-    if (blocoDirecao) blocoDirecao.classList.toggle("hidden", status === "correto");
-}
-
-function selecionarDirecaoPreco(direcao) {
-    vendaDirecaoPreco = direcao;
-    document.querySelectorAll(".venda-preco-direcao").forEach(btn => btn.classList.remove("selected"));
-    document.querySelector(`[data-venda-direcao="${direcao}"]`)?.classList.add("selected");
-}
-
-document.querySelectorAll(".venda-preco-status").forEach(btn => {
-    btn.addEventListener("click", () => selecionarStatusVenda(btn.dataset.vendaStatus));
-});
-
-document.querySelectorAll(".venda-preco-direcao").forEach(btn => {
-    btn.addEventListener("click", () => selecionarDirecaoPreco(btn.dataset.vendaDirecao));
-});
-
-document.getElementById("formVenda").addEventListener("submit", async (e) => {
-    e.preventEventDefault();
-
-    if (!vendaStatusPreco) {
-        mostrarToast("Selecione se o preço está correto ou irregular.");
-        return;
-    }
-
-    if (vendaStatusPreco === "irregular" && !vendaDirecaoPreco) {
-        mostrarToast("Informe se o preço está mais barato ou mais caro.");
-        return;
-    }
-
-    const formData = new FormData();
-    formData.append("codigo_barras", document.getElementById("vendaCodigo").value.trim());
-    formData.append("status_preco", vendaStatusPreco);
-    if (vendaDirecaoPreco) formData.append("direcao_preco", vendaDirecaoPreco);
-
-    const res = await fetch(`${API_URL}/venda/registrar`, {
-        method: "POST",
-        credentials: "include",
-        body: formData
-    });
-    const data = await res.json();
-    mostrarToast(data.mensagem || data.erro);
-
-    if (res.ok) {
-        e.target.reset();
-        vendaStatusPreco = null;
-        vendaDirecaoPreco = null;
-        document.querySelectorAll(".venda-preco-status, .venda-preco-direcao").forEach(btn => btn.classList.remove("selected"));
-        document.getElementById("blocoDirecaoPreco")?.classList.add("hidden");
-        document.getElementById("painelVendaProduto")?.classList.add("hidden");
-        await carregarAmbienteFuncionario();
-    }
-});
-
-iniciarApp();
+    document.querySelectorAll
