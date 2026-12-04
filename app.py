@@ -493,3 +493,176 @@ def alterar_preco():
     )
     db.session.commit()
     return jsonify({"mensagem": "Preço atualizado com sucesso"})
+EXTENSOES_FOTO = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+
+def inteiro_ou_none(valor):
+    try:
+        return int(valor)
+    except (TypeError, ValueError):
+        return None
+
+
+def ocupar_espaco(codigo_posicao, quantidade):
+    espaco = EspacoEstoque.query.filter_by(codigo_posicao=codigo_posicao).first()
+    if not espaco:
+        return
+    espaco.ocupado = min(espaco.capacidade, espaco.ocupado + quantidade)
+    espaco.status_fisico = "ocupado"
+    espaco.ultimo_conferente = current_user.username
+    espaco.ultima_conferencia_em = agora_str()
+
+
+@app.route("/api/produtos", methods=["GET"])
+@login_required
+def listar_produtos():
+    return jsonify([
+        {
+            "id": p.id,
+            "codigo_barras": p.codigo_barras,
+            "nome": p.nome,
+            "preco": p.preco,
+            "quantidade_estoque": p.quantidade_estoque,
+            "quantidade_venda": p.quantidade_venda,
+            "quantidade_esperada_recebimento": p.quantidade_esperada_recebimento,
+            "ultimo_conferente": p.ultimo_conferente or "N/A"
+        }
+        for p in Produto.query.order_by(Produto.nome).all()
+    ]), 200
+
+
+@app.route("/api/espacos", methods=["GET"])
+@login_required
+def listar_espacos():
+    return jsonify([
+        {
+            "id": e.id,
+            "codigo_posicao": e.codigo_posicao,
+            "capacidade": e.capacidade,
+            "ocupado": e.ocupado,
+            "espaco_livre": e.espaco_livre,
+            "status_fisico": e.status_fisico,
+            "recebimento_ref": e.recebimento_ref or "N/A",
+            "ultimo_conferente": e.ultimo_conferente or "N/A"
+        }
+        for e in EspacoEstoque.query.order_by(EspacoEstoque.codigo_posicao).all()
+    ]), 200
+
+
+@app.route("/api/espacos/<int:espaco_id>/conferir", methods=["POST"])
+@login_required
+def conferir_espaco(espaco_id):
+    dados = request.get_json() or {}
+    confirmacao = dados.get("confirmacao")
+    observacao = (dados.get("observacao") or "").strip()[:120]
+
+    espaco = db.session.get(EspacoEstoque, espaco_id)
+    if not espaco:
+        return jsonify({"erro": "Posição não encontrada."}), 404
+    if confirmacao not in ("vazio_confirmado", "tem_item_nao_lancado"):
+        return jsonify({"erro": "Confirmação inválida."}), 400
+
+    espaco.ultimo_conferente = current_user.username
+    espaco.ultima_conferencia_em = agora_str()
+
+    if confirmacao == "vazio_confirmado":
+        espaco.status_fisico = "livre"
+        registrar_mov("conferencia_vazio", f"Posição {espaco.codigo_posicao} conferida: vazia")
+        mensagem = "Posição confirmada como vazia."
+    else:
+        espaco.status_fisico = "divergencia_nao_lancado"
+        registrar_mov("conferencia_vazio", f"Divergência na posição {espaco.codigo_posicao}: item não lançado. {observacao}".strip())
+        mensagem = "Divergência registrada e enviada ao gestor."
+
+    db.session.commit()
+    return jsonify({"mensagem": mensagem}), 200
+
+
+@app.route("/api/recebimento/registrar", methods=["POST"])
+@login_required
+def registrar_recebimento():
+    form = request.form
+    codigo = form.get("codigo_barras", "").strip()
+    confere = form.get("confere")
+    divergencia = form.get("tipo_divergencia")
+    quantidade = inteiro_ou_none(form.get("quantidade"))
+
+    if not codigo or quantidade is None or quantidade < 0:
+        return jsonify({"erro": "Informe o código de barras e uma quantidade válida."}), 400
+    if confere not in ("sim", "nao") or (confere == "nao" and divergencia not in ("faltando", "sobrando")):
+        return jsonify({"erro": "Informe se a quantidade confere e o tipo de divergência."}), 400
+
+    produto = Produto.query.filter_by(codigo_barras=codigo).first()
+    if not produto and divergencia != "sobrando":
+        return jsonify({"erro": "Produto não cadastrado."}), 404
+
+    foto = None
+    extensao = ""
+    if divergencia == "sobrando":
+        foto = request.files.get("foto_sobra")
+        extensao = os.path.splitext(secure_filename(foto.filename))[1].lower() if foto else ""
+        if extensao not in EXTENSOES_FOTO:
+            return jsonify({"erro": "Anexe uma foto (jpg, png, webp ou gif)."}), 400
+
+        if not produto:
+            nome = form.get("nome_produto", "").strip()
+            if not nome:
+                return jsonify({"erro": "Produto novo: informe o nome."}), 400
+            try:
+                preco = float(form.get("preco_produto") or 0)
+            except ValueError:
+                return jsonify({"erro": "Preço inválido."}), 400
+            produto = Produto(
+                codigo_barras=codigo,
+                nome=nome,
+                categoria=form.get("categoria_produto", "").strip() or "Geral",
+                preco=preco,
+                quantidade_estoque=0,
+                quantidade_venda=0,
+                quantidade_esperada_recebimento=0,
+                posicao_codigo=form.get("posicao_codigo", "").strip() or "A-02"
+            )
+            db.session.add(produto)
+
+    diferenca = quantidade - produto.quantidade_esperada_recebimento
+    if divergencia == "faltando" and diferenca >= 0:
+        return jsonify({"erro": "A quantidade recebida não está abaixo da esperada."}), 400
+    if divergencia == "sobrando" and diferenca <= 0:
+        return jsonify({"erro": "A quantidade recebida não passa da esperada."}), 400
+
+    foto_url = None
+    if foto:
+        nome_arquivo = f"{uuid.uuid4().hex}{extensao}"
+        foto.save(os.path.join(UPLOAD_FOLDER, nome_arquivo))
+        foto_url = f"/uploads/sobras/{nome_arquivo}"
+
+    produto.quantidade_estoque += quantidade
+    produto.ultimo_conferente = current_user.username
+    ocupar_espaco(produto.posicao_codigo, quantidade)
+
+    if quantidade > 0:
+        registrar_mov("recebimento", f"Recebimento de {quantidade} un. de '{produto.nome}'", quantidade, produto.preco)
+    if divergencia == "faltando":
+        registrar_mov("falta", f"Faltando {-diferenca} un. de '{produto.nome}' no recebimento", -diferenca, produto.preco)
+    if divergencia == "sobrando":
+        registrar_mov("sobra", f"Sobrando {diferenca} un. de '{produto.nome}' no recebimento", diferenca, produto.preco, foto_url=foto_url)
+
+    db.session.commit()
+    return jsonify({"mensagem": "Recebimento registrado."}), 200
+
+
+@app.route("/api/venda/registrar", methods=["POST"])
+@login_required
+def registrar_venda():
+    form = request.form
+    status = form.get("status_preco")
+    direcao = form.get("direcao_preco")
+
+    if status not in ("correto", "irregular") or (status == "irregular" and direcao not in ("mais_barato", "mais_caro")):
+        return jsonify({"erro": "Informe se o preço está correto ou irregular."}), 400
+
+    produto = Produto.query.filter_by(codigo_barras=form.get("codigo_barras", "").strip()).first()
+    if not produto:
+        return jsonify({"erro": "Produto não cadastrado."}), 404
+    if produto.quantidade_estoque < 1:
+        return jsonify({"erro": "Sem unidades no estoqu
