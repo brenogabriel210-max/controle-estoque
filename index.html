@@ -1,124 +1,190 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acesso - StockFlow Pro</title>
-    <link rel="stylesheet" href="file.css">
+    <title>Painel - StockFlow Pro</title>
+    <link rel="" stylesheet" href="file.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="login-page">
 
-    <main class="login-card">
-        <div class="brand-center">
-            <div class="brand-badge">
-                <i class="fa-solid fa-boxes-stacked"></i>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <div class="brand-inline">
+                <div class="brand-badge">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+                <span class="brand-badge sm">StockFlow <span>Pro</span></span>
+                <span class="sub-tabg" id="subtituloperfil"></span>
             </div>
-            <h1>StockFlow <span>Pro</span></h1>
-            <p>Ambiente operacional e gerencial de estoque</p>
         </div>
 
-        <div class="perfil-switch" role="tablist">
-            <button type="button" id="tabGestor" class="perfil-btn active" data-perfil="gestor">
-                <i class="fa-solid fa-chart-line"></i>
-                <span>Gestor</span>
-            </button>
-            <button type="button" id="tabFuncionario" class="perfil-btn" data-perfil="funcionario">
-                <i class="fa-solid fa-barcode"></i>
-                <span>Funcionário</span>
+        <div class="topbar-right">
+            <span class="user-pill" id="badgeUsuario"></span>
+            <button type="button" id="btnLogout" class="btn btn-sm btn-ghost">
+                <i class="fa-solid fa-right-from-bracket"></i> Sair
             </button>
         </div>
+    </header>
 
-        <div id="descricaoPerfil" class="perfil-box">
-            <strong>Visão do Gestor:</strong> Indicadores, gráficos comparativos (estoque vs. venda), espaço livre, alteração de preços, horário de fechamento, previsão de compra e alertas.
-        </div>
+    <main class="container page-content">
+        <section id="ambienteGestor" class="hidden">
+            <div class="page-content" style="padding:0;">
 
-        <form id="formLogin" class="stack-form">
-            <div class="field">
-                <label for="username">Usuário</label>
-                <input type="text" id="username" required placeholder="Ex: gestor" autocomplete="username">
+                <div class="grid-4">
+                    <div class="card">
+                        <span class="kpi-title">Estoque</span>
+                        <strong class="kpi-num text-emerald" id="gkpiEstoque">-</strong>
+                        <span class="kpi-sub" id="gPctEstoque"></span>
+                    </div>
+
+                    <div class="card">
+                        <span class="kpi-title">Área de venda</span>
+                        <strong class="kpi-num text-emerald" id="gkpiVenda">-</strong>
+                        <span class="kpi-sub" id="gPctVenda"></span>
+                    </div>
+
+                    <div class="card">
+                        <span class="kpi-title">Valor em estoque</span>
+                        <strong class="kpi-num" id="gValorEstoque">-</strong>
+                        <span class="kpi-sub" id="gValorVenda"></span>
+                    </div>
+
+                    <div class="card">
+                        <span class="kpi-title">Espaço livre</span>
+                        <strong class="kpi-num text-amber" id="gEspacoLivre">-</strong>
+                        <span class="kpi-sub" id="gEspacoDetalhe"></span>
+                    </div>                    
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-head">
+                            <h2><i class="fa-solid fa-chart-line text-indigo"></i> Estoque x venda por produto</h2>
+                        </div>
+
+                        <div class="chart-wrap">
+                            <canvas id="graficoComparativoLinear"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h2><i class="fa-solid fa-chart-pie text-emerald"></i> Distribuição do espaço</h2>
+                            <div class="chart-wrap">
+                                <canvas id="graficoFluxoRosca"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-head">
+                                <h2><i class="fa-solid fa-clock text-amber"></i> Fechamento e previsão de compra</h2>
+                            </div>
+
+                            <form id="formConfigExpediente" class="inline-config">
+                                <div class="field">
+                                    <label for="inputHorarioFechamento">Horário de fechamento</label>
+                                    <input type="text" id="inputHorarioFechamento" required>
+                                </div>
+
+                                <div class="field">
+                                    <label for="inputGestorPlantao">Gestor de plantão</label>
+                                    <input type="text" id="inputGestorPlantao" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Salvar</button>
+                                <button type="button" id="btnFecharDiaAgora" class="btn btn-secondary">Fechar o dia
+                                    agora</button>
+                            </form>
+                            <div class="previsao-box" id="resumoPrevisao"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-head">
+                                <h2><i class="fa-solid fa-triangle-axclamation text-rose"></i> Alertas</h2>
+                                <span class="pill-alert" id="contadorAlertas">0</span>
+                            </div>
+                            <div class="alertas-listas" id="listaAlertas"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-head">
+                                <h2><i class="fa-solid fa-tags text-indigo"></i>Produtos e preços</h2>
+                            </div>
+
+                            <div class="table-scroll">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Produto</th>
+                                            <th>Posição</th>
+                                            <th>Estoque</th>
+                                            <th>Venda</th>
+                                            <th>Últ. conferente</th>
+                                            <th>Últ. conferência</th>
+                                            <th>Preço</th>
+                                            <th>Novo preço</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabelaGestorProdutos"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
+        </section>
+        <section id="ambienteFuncionario" class="hidden">
+            <div class="page-content" style="padding:0;">
 
-            <div class="field">
-                <label for="password">Senha</label>
-                <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password">
-            </div>
+                <div class="func-resumo-bar">
+                    <div class="mini-stat"><span>Espaço livre</span><strong id="fEspacoLivre">-</strong></div>
+                    <div class="mini-stat"><span>Último recebimento</span><strong id="fUltimoRecebimento">-</strong></div>
+                    <div class="mini-stat"><span>Última conferência</span><strong id="fUltimaConferencia">-</strong></div>
+                    <div class="mini-stat"><span>Último conferente</span><strong id="fUltimoConferente">-</strong></div>
+                </div>
+                <nav class="modos-nav">
+                    <button type="button" class="modo-tab active" data-modo="vazio">
+                        <i class="fa-solid fa-boxes-stacked"></i> Espaço vazio
+                    </button>
+                    <button type="button" class="modo-tab" data-modo="recebimento">
+                        <i class="fa-solid fa-truck"></i> Recebimento
+                    </button>
+                    <button type="button" class="modo-tab" data-modo="conferencia">
+                        <i class="fa-solid fa-check"></i> Conferência
+                    </button>
+                    <button type="button" class="modo-tab" data-modo="venda">
+                        <i class="fa-solid fa-cart-shopping"></i> Área de venda
+                    </button>
+                </nav>
+                <div id="modoVazio" class="card">
+                    <div class="card-head">
+                        <h2> Conferência de espaço </h2></div>
+                        <div class="espacos-grid" id="listaEspacosVazios"></div>
+                </div>
+                    
+                <div id="modoRecebimento" class="card hidden">
+                    <div class="card-head">
+                        <h2>Bipar recebimento</h2></div>
+                        <div id="scannerRecebimento" class="scanner-box hidden"></div>
 
-            <div id="erroLogin" class="alert-box alert-erro hidden"></div>
-
-            <button type="submit" id="btnEntrar" class="btn btn-primary btn-block">
-                <i class="fa-solid fa-right-to-bracket"></i>
-                <span id="labelEntrar">Entrar no Painel do Gestor</span>
-            </button>
-    </main>
-
-    <script>
-        const API_URL = "http://127.0.0.1:5000/api";
-        let perfilAtual = "gestor";
-
-        const tabGestor = document.getElementById("tabGestor");
-        const tabFuncionario = document.getElementById("tabFuncionario");
-        const descricaoPerfil = document.getElementById("descricaoPerfil");
-        const labelEntrar = document.getElementById("labelEntrar");
-        const inputUser = document.getElementById("username");
-        const erroLogin = document.getElementById("erroLogin");
-
-        function escolherPerfil(perfil) {
-            perfilAtual = perfil;
-            erroLogin.classList.add("hidden");
-
-            if (perfil === "gestor") {
-                tabGestor.classList.add("active");
-                tabFuncionario.classList.remove("active");
-                descricaoPerfil.innerHTML = "<strong>Visão do Gestor:</strong> Indicadores, gráficos comparativos (estoque vs. venda), espaço livre, alteração de preços, horário de fechamento, previsão de compra e alertas.";
-                labelEntrar.textContent = "Entrar no Painel do Gestor";
-                inputUser.placeholder = "Ex: gestor";
-            } else {
-                tabFuncionario.classList.add("active");
-                tabGestor.classList.remove("active");
-                descricaoPerfil.innerHTML = "<strong>Visão do Funcionário:</strong> Conferência de espaços vazios, bipagem de recebimento (faltando/sobrando com foto) e bipagem para área de venda com checagem de preço.";
-                labelEntrar.textContent = "Entrar no Modo Funcionário";
-                inputUser.placeholder = "Ex: funcionario";
-            }
-        }
-
-        tabGestor.addEventListener("click", () => escolherPerfil("gestor"));
-        tabFuncionario.addEventListener("click", () => escolherPerfil("funcionario"));
-
-        document.getElementById("formLogin").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            erroLogin.classList.add("hidden");
-
-            const btn = document.getElementById("btnEntrar");
-            btn.disabled = true;
-
-            try {
-                const res = await fetch('${API_URL}/login', {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    credentials: "include",
-                    body: JSON.stringify({
-                        username: inputUser.value.trim(),
-                        password: document.getElementById("password").value,
-                        perfil_solicitado: perfilAtual
-                    })
-                });
-                const data = await res.json();
-
-                if (!res.ok) {
-                    erroLogin.textContent = data.erro || "Falha ao autenticar.";
-                    erroLogin.classList.remove("hidden");
-                    btn.disabled = false;
-                    return;
-                }
-
-                window.location.href = "index.html";
-            } catch (err) {
-                erroLogin.textContent = "Servidor Flask indisponível em 127.0.0.1:5000.";
-                erroLogin.classList.remove("hidden");
-                btn.disabled = false;
-            }
-        });
-    </script>
-</body>
-</html>
+                        <form id="formRecebimento" class="stack-form">
+                            <div class="inline-config" style="margin-bottom:0;">
+                                <div class="field">
+                                    <label for="recCodigo">Código de barras</label>
+                                    <input type="text" id="recCodigo" inputmode="numeric" required>
+                                </div>
+                                <button type="button" id="btnCameraRecebimento" class="btn btn-secondary">
+                                    <i class="fa-solid fa-camera"></i> Usar câmera
+                                </button>
+                            </div>
+                            <div id="painelEsperadoRecebimento" class="info-destaque hidden">
+                                <span><strong id="recNomeProduto"></strong></span>
+                                <span>Esperado: <strong id="recQtdEsperada"></strong></span>
+                                <span>Últ. conferência: <strong id="recUltimaConferencia"></strong></span>
+                                <span>Últ. conferente: <strong id="recUltimaConferente"></strong></span>
+                            </div>
