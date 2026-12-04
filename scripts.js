@@ -56,11 +56,13 @@ async function iniciarApp() {
 }
 
 document.getElementById("btnLogout").addEventListener("click", async () => {
-    await pararScanner();
-    await fetch(`${API_URL}/logout`, { method: "POST", credentials: "include" });
-    window.location.href = "login.html";
+    try {
+        await pararScanner();
+        await fetch(`${API_URL}/logout`, { method: "POST", credentials: "include" });
+    } finally {
+        window.location.replace("login.html");
+    }
 });
-
 // Gestor
 
 async function carregarPainelGestor() {
