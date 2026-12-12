@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel - StockFlow Pro</title>
+    <link rel="stylesheet" href="file.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="container topbar-content">
+            <div class="brand-inline">
+                <button type="button" id="btnMenu" class="btn btn-sm btn-ghost" aria-label="Abrir menu de funções">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="brand-badge">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+                <div>
+                    <span class="brand-title">StockFlow <span>Pro</span></span>
+                    <span class="sub-tag" id="subtituloPerfil"></span>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <span class="user-pill" id="badgeUsuario"></span>
+                <button type="button" id="btnlogout" class="btn btn-sm btn-ghost">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair
+                </button>
+            </div>
+            <div id="menuFuncoes" class="menu hidden">
+                <button type="button" id="btnlogout" class="hidden"></button>
+            </div>
+    </header>
+
+    <main class="container page-content">
+        <section id="ambienteGestor" class="hidden">
+            <div class="page-content" style="padding:0;">
+
+                <div class="grid-4">
+                    <div class="card">
+                        <span class="kpi-title">Estoque</span>
+                        <strong class="kpi-num text-emerald" id="gkpiEstoque">-</strong>
+                        <span class="kpi-sub" id="gPctEstoque"></span>
+                    </div>
+
+                    <div class="card">
+                        <span class="kpi-title">Área de venda</span>
+                        <strong class="kpi-num text-emerald" id="gkpiVenda">-</strong>
+                        <span class="kpi-sub" id="gPctVenda"></span>
+                    </div>
+
+                    <div class="card">
+                        <span class="kpi-title">Valor em estoque</span>
+                        <strong class="kpi-num" id="gValorEstoque">-</strong>
+                        <span class="kpi-sub" id="gValorVenda"></span>
+                    </div>
+
+                    <div class="card">
+                        <span class="kpi-title">Espaço livre</span>
+                        <strong class="kpi-num text-amber" id="gEspacoLivre">-</strong>
+                        <span class="kpi-sub" id="gEspacoDetalhe"></span>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-head">
+                            <h2><i class="fa-solid fa-chart-line text-indigo"></i> Estoque x venda por produto</h2>
+                        </div>
+
+                        <div class="chart-wrap">
+                            <canvas id="graficoComparativoLinear"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h2><i class="fa-solid fa-chart-pie text-emerald"></i> Distribuição do espaço</h2>
+                            <div class="chart-wrap">
+                                <canvas id="graficoFluxoRosca"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-head">
+                                <h2><i class="fa-solid fa-clock text-amber"></i> Fechamento e previsão de compra</h2>
+                            </div>
+
+                            <form id="formConfigExpediente" class="inline-config">
+                                <div class="field">
+                                    <label for="inputHorarioFechamento">Horário de fechamento</label>
+                                    <input type="text" id="inputHorarioFechamento" required>
+                                </div>
+
+                                <div class="field">
+                                    <label for="inputGestorPlantao">Gestor de plantão</label>
+                                    <input type="text" id="inputGestorPlantao" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Salvar</button>
+                                <button type="button" id="btnFecharDiaAgora" class="btn btn-secondary">Fechar o dia
+                                    agora</button>
+                            </form>
+                            <div class="previsao-box" id="resumoPrevisao"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-head">
+                                <h2><i class="fa-solid fa-triangle-axclamation text-rose"></i> Alertas</h2>
+                                <span class="pill-alert" id="contadorAlertas">0</span>
+                            </div>
+                            <div class="alertas-listas" id="listaAlertas"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-head">
+                                <h2><i class="fa-solid fa-tags text-indigo"></i>Produtos e preços</h2>
+                            </div>
+
+                            <div class="table-scroll">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Produto</th>
+                                            <th>Posição</th>
+                                            <th>Estoque</th>
+                                            <th>Venda</th>
+                                            <th>Últ. conferente</th>
+                                            <th>Últ. conferência</th>
+                                            <th>Preço</th>
+                                            <th>Novo preço</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabelaGestorProdutos"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="ambienteFuncionario" class="hidden">
+            <div class="page-content" style="padding:0;">
+
+                <div class="func-resumo-bar">
+                    <div class="mini-stat"><span>Espaço livre</span><strong id="fEspacoLivre">-</strong></div>
+                    <div class="mini-stat"><span>Último recebimento</span><strong id="fUltimoRecebimento">-</strong>
+                    </div>
+                    <div class="mini-stat"><span>Última conferência</span><strong id="fUltimaConferencia">-</strong>
+                    </div>
+                    <div class="mini-stat"><span>Último conferente</span><strong id="fUltimoConferente">-</strong></div>
+                </div>
+                <nav class="modos-nav">
+                    <button type="button" class="modo-tab active" data-modo="vazio">
+                        <i class="fa-solid fa-boxes-stacked"></i> Espaço vazio
+                    </button>
+                    <button type="button" class="modo-tab" data-modo="recebimento">
+                        <i class="fa-solid fa-truck"></i> Recebimento
+                    </button>
+                    <button type="button" class="modo-tab" data-modo="conferencia">
+                        <i class="fa-solid fa-check"></i> Conferência
+                    </button>
+                    <button type="button" class="modo-tab" data-modo="venda">
+                        <i class="fa-solid fa-cart-shopping"></i> Área de venda
+                    </button>
+                </nav>
+                <div id="modoVazio" class="card">
+                    <div class="card-head">
+                        <h2> Conferência de espaço </h2>
+                    </div>
+                    <div class="espacos-grid" id="listaEspacosVazios"></div>
+                </div>
+
+                <div id="modoRecebimento" class="card hidden">
+                    <div class="card-head">
+                        <h2>Bipar recebimento</h2>
+                    </div>
+                    <div id="scannerRecebimento" class="scanner-box hidden"></div>
+
+                    <form id="formRecebimento" class="stack-form">
+                        <div class="inline-config" style="margin-bottom:0;">
+                            <div class="field">
+                                <label for="recCodigo">Código de barras</label>
+                                <input type="text" id="recCodigo" inputmode="numeric" required>
+                            </div>
+                            <button type="button" id="btnCameraRecebimento" class="btn btn-secondary">
+                                <i class="fa-solid fa-camera"></i> Usar câmera
+                            </button>
+                        </div>
+                        <div id="painelEsperadoRecebimento" class="info-destaque hidden">
+                            <span><strong id="recNomeProduto"></strong></span>
+                            <span>Esperado: <strong id="recQtdEsperada"></strong></span>
+                            <span>Últ. conferência: <strong id="recUltimaConferencia"></strong></span>
+                            <span>Últ. conferente: <strong id="recUltimaConferente"></strong></span>
+                        </div>
+                        <div class="field">
+                            <label for="recCodigo">Código de barras</label>
+                            <input type="text" id="recCodigo" inputmode="numeric" required>
+                        </div>
+                        <button type="button" id="btnCameraRecebimento" class="btn btn-secondary">
+                            <i class="fa-solid fa-camera"></i> Câmera
+                        </button>
+                </div>
+
+                <div id="painelEsperadoRecebimento" class="info-destaque hidden">
+                    <span><strong id="recNomeProduto"></strong></span>
+                    <span>Esperado: <strong id="recQtdEsperada"></strong></span>
+                    <span>Últ. conferente: <strong id="recUltimoConferente"></strong></span>
+                </div>
+
+                <div class="field">
+                    <label for="recQuantidade">Quantidade recebida</label>
+                    <input type="number" id="recQuantidade" min="0" required>
+                </div>
+
+                <div class="field">
+                    <label>A quantidade confere?</label>
+                    <div class="choice-row">
+                        <button type="button" id="btnConfereSim" class="choice-btn">Sim</button>
+                        <button type="button" id="btnConfereNao" class="choice-btn danger-choice">Não</button>
+                    </div>
+                </div>
+
+                <div id="blocoNaoConfere" class="hidden stack-form">
+                    <div class="choice-row">
+                        <button type="button" id="btnDivFaltando" class="choice-btn danger-choice">Faltando</button>
+                        <button type="button" id="btnDivSobrando" class="choice-btn warn-choice">Sobrando</button>
+                    </div>
+
+                    <div id="blocoSobrando" class="arvore-box hidden">
+                        <div class="field">
+                            <label for="fotoSobra">Foto do que sobrou</label>
+                            <input type="file" id="fotoSobra" accept="image/*" capture="environment">
+                        </div>
+                        <div class="field">
+                            <label for="nomeManualSobra">Nome do produto</label>
+                            <input type="text" id="nomeManualSobra">
+                        </div>
+                        <div class="grid-2-sm">
+                            <div class="field">
+                                <label for="categoriaManualSobra">Categoria</label>
+                                <input type="text" id="categoriaManualSobra" placeholder="Geral">
+                            </div>
+                            <div class="field">
+                                <label for="precoManualSobra">Preço</label>
+                                <input type="number" id="precoManualSobra" step="0.01" min="0">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="posicaoManualSobra">Posição</label>
+                            <input type="text" id="posicaoManualSobra" placeholder="A-02">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Registrar recebimento</button>
+                </form>
+            </div>
+
+            <div id="modoVenda" class="card hidden">
+                <div class="card-head">
+                    <h2>Levar para a área de venda</h2>
+                </div>
+                <div id="scannerVendaArea" class="scanner-box hidden"></div>
+
+                <form id="formVenda" class="stack-form">
+                    <div class="inline-config" style="margin-bottom:0;">
+                        <div class="field">
+                            <label for="vendaCodigo">Código de barras</label>
+                            <input type="text" id="vendaCodigo" inputmode="numeric" required>
+                        </div>
+                        <button type="button" id="btnCameraVenda" class="btn btn-secondary">
+                            <i class="fa-solid fa-camera"></i> Câmera
+                        </button>
+                    </div>
+
+                    <div id="painelVendaProduto" class="info-destaque hidden">
+                        <span><strong id="vendaNomeProduto"></strong></span>
+                        <span>Preço no sistema: <strong id="vendaPrecoAtual"></strong></span>
+                        <span>Na área de venda: <strong id="vendaQtdEstoque"></strong></span>
+                    </div>
+
+                    <div class="field">
+                        <label>O preço na prateleira está certo?</label>
+                        <div class="choice-row">
+                            <button type="button" class="choice-btn venda-preco-status"
+                                data-venda-status="correto">Correto</button>
+                            <button type="button" class="choice-btn danger-choice venda-preco-status"
+                                data-venda-status="irregular">Irregular</button>
+                        </div>
+                    </div>
+
+                    <div id="blocoDirecaoPreco" class="field hidden">
+                        <label>Como está o preço?</label>
+                        <div class="choice-row">
+                            <button type="button" class="choice-btn warn-choice venda-preco-direcao"
+                                data-venda-direcao="mais_barato">Mais barato</button>
+                            <button type="button" class="choice-btn warn-choice venda-preco-direcao"
+                                data-venda-direcao="mais_caro">Mais caro</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Registrar na área de venda</button>
+                </form>
+            </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toastFeedback" class="toast hidden"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <script src="scripts.js"></script>
+</body>
+
+</html>
